@@ -1,0 +1,5 @@
+# Apply only after key-based login has been tested in a separate session.
+PermitRootLogin no
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
