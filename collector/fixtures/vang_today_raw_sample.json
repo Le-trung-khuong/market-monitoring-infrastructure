@@ -1,0 +1,105 @@
+{
+  "success": true,
+  "timestamp": 1796905803,
+  "time": "19:30",
+  "date": "2026-12-10",
+  "count": 12,
+  "prices": {
+    "XAUUSD": {
+      "name": "World Gold (XAU/USD)",
+      "buy": 3787.15,
+      "sell": 3787.79,
+      "change_buy": 6.119999999999891,
+      "change_sell": 6.130000000000109,
+      "currency": "USD"
+    },
+    "BT9999NTT": {
+      "name": "Bao Tin 9999",
+      "buy": 132500000,
+      "sell": 136500000,
+      "change_buy": 0,
+      "change_sell": 0,
+      "currency": "VND"
+    },
+    "BTSJC": {
+      "name": "Bao Tin SJC",
+      "buy": 132500000,
+      "sell": 136500000,
+      "change_buy": 0,
+      "change_sell": 0,
+      "currency": "VND"
+    },
+    "VIETTINMSJC": {
+      "name": "Viettin SJC",
+      "buy": 132500000,
+      "sell": 136500000,
+      "change_buy": 0,
+      "change_sell": 0,
+      "currency": "VND"
+    },
+    "PQHNVM": {
+      "name": "PNJ Hanoi",
+      "buy": 132500000,
+      "sell": 136500000,
+      "change_buy": 0,
+      "change_sell": 0,
+      "currency": "VND"
+    },
+    "PQHN24NTT": {
+      "name": "PNJ 24K",
+      "buy": 132500000,
+      "sell": 136000000,
+      "change_buy": 0,
+      "change_sell": 0,
+      "currency": "VND"
+    },
+    "SJL1L10": {
+      "name": "SJC 9999",
+      "buy": 132500000,
+      "sell": 136500000,
+      "change_buy": 0,
+      "change_sell": 0,
+      "currency": "VND"
+    },
+    "SJ9999": {
+      "name": "SJC Ring",
+      "buy": 132300000,
+      "sell": 136300000,
+      "change_buy": 0,
+      "change_sell": 0,
+      "currency": "VND"
+    },
+    "VNGSJC": {
+      "name": "VN Gold SJC",
+      "buy": 132500000,
+      "sell": 136500000,
+      "change_buy": 500000,
+      "change_sell": 500000,
+      "currency": "VND"
+    },
+    "DOHNL": {
+      "name": "DOJI Hanoi",
+      "buy": 132500000,
+      "sell": 136500000,
+      "change_buy": 500000,
+      "change_sell": 500000,
+      "currency": "VND"
+    },
+    "DOHCML": {
+      "name": "DOJI HCM",
+      "buy": 132500000,
+      "sell": 136500000,
+      "change_buy": 500000,
+      "change_sell": 500000,
+      "currency": "VND"
+    },
+    "DOJINHTV": {
+      "name": "DOJI Jewelry",
+      "buy": 132500000,
+      "sell": 136500000,
+      "change_buy": 200000,
+      "change_sell": 200000,
+      "currency": "VND"
+    }
+  }
+}
