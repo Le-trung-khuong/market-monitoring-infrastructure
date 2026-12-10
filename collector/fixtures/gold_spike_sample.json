@@ -1,0 +1,93 @@
+{
+  "description": "Historical/demo gold price spike scenario for --replay testing (marked source=historical-replay)",
+  "items": [
+    {
+      "item_code": "SJC_1L",
+      "item_name": "Vàng miếng SJC 1 lượng",
+      "market": "VN-HCM",
+      "buy_price": "132000000.00",
+      "sell_price": "135500000.00",
+      "currency": "VND",
+      "unit": "luong",
+      "source": "historical-replay",
+      "observed_at": "2026-12-05T06:00:00Z"
+    },
+    {
+      "item_code": "XAU_USD_SPOT",
+      "item_name": "Vàng thế giới Spot",
+      "market": "GLOBAL",
+      "buy_price": null,
+      "sell_price": "3720.00",
+      "currency": "USD",
+      "unit": "oz",
+      "source": "historical-replay",
+      "observed_at": "2026-12-05T06:00:00Z"
+    },
+    {
+      "item_code": "SJC_1L",
+      "item_name": "Vàng miếng SJC 1 lượng",
+      "market": "VN-HCM",
+      "buy_price": "132500000.00",
+      "sell_price": "136000000.00",
+      "currency": "VND",
+      "unit": "luong",
+      "source": "historical-replay",
+      "observed_at": "2026-12-05T06:05:00Z"
+    },
+    {
+      "item_code": "XAU_USD_SPOT",
+      "item_name": "Vàng thế giới Spot",
+      "market": "GLOBAL",
+      "buy_price": null,
+      "sell_price": "3735.50",
+      "currency": "USD",
+      "unit": "oz",
+      "source": "historical-replay",
+      "observed_at": "2026-12-05T06:05:00Z"
+    },
+    {
+      "item_code": "SJC_1L",
+      "item_name": "Vàng miếng SJC 1 lượng",
+      "market": "VN-HCM",
+      "buy_price": "135500000.00",
+      "sell_price": "139500000.00",
+      "currency": "VND",
+      "unit": "luong",
+      "source": "historical-replay",
+      "observed_at": "2026-12-05T06:10:00Z"
+    },
+    {
+      "item_code": "XAU_USD_SPOT",
+      "item_name": "Vàng thế giới Spot",
+      "market": "GLOBAL",
+      "buy_price": null,
+      "sell_price": "3815.00",
+      "currency": "USD",
+      "unit": "oz",
+      "source": "historical-replay",
+      "observed_at": "2026-12-05T06:10:00Z"
+    },
+    {
+      "item_code": "SJC_1L",
+      "item_name": "Vàng miếng SJC 1 lượng",
+      "market": "VN-HCM",
+      "buy_price": "135200000.00",
+      "sell_price": "139000000.00",
+      "currency": "VND",
+      "unit": "luong",
+      "source": "historical-replay",
+      "observed_at": "2026-12-05T06:15:00Z"
+    },
+    {
+      "item_code": "XAU_USD_SPOT",
+      "item_name": "Vàng thế giới Spot",
+      "market": "GLOBAL",
+      "buy_price": null,
+      "sell_price": "3802.25",
+      "currency": "USD",
+      "unit": "oz",
+      "source": "historical-replay",
+      "observed_at": "2026-12-05T06:15:00Z"
+    }
+  ]
+}
