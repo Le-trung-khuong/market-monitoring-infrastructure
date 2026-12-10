@@ -1,0 +1,21 @@
+[Unit]
+Description=Market Monitoring FastAPI Backend (template)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=marketapp
+Group=marketapp
+WorkingDirectory=/opt/market-monitor/backend
+EnvironmentFile=/etc/market-monitor/market-api.env
+# Replace ASGI entrypoint only after Backend owner confirms it.
+ExecStart=/opt/market-monitor/backend/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
