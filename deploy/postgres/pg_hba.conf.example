@@ -1,0 +1,10 @@
+# Reference for market-data. Live rule observed 2026-12-10 is broad across DB/user,
+# but limited to the App VM source IP. Tighten after DB/user names are confirmed.
+# TYPE  DATABASE  USER  ADDRESS             METHOD
+local   all       postgres                   peer
+local   all       all                        peer
+host    all       all   192.168.133.11/32    scram-sha-256
+
+# Recommended final form after Backend owner confirms identifiers:
+# host  <DATABASE_NAME>  <DATABASE_USER>  192.168.133.11/32  scram-sha-256
+# Never use 0.0.0.0/0.
