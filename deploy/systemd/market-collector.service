@@ -1,0 +1,16 @@
+[Unit]
+Description=Market Monitoring Collector (template)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=marketcollector
+Group=marketcollector
+WorkingDirectory=/opt/market-monitor/collector
+EnvironmentFile=/etc/market-monitor/market-collector.env
+# Replace path and command after Collector owner hands over the real entrypoint.
+ExecStart=/opt/market-monitor/collector/.venv/bin/python /opt/market-monitor/collector/main.py
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0027
