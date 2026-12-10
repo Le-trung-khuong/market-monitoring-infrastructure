@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Market Monitoring Collector periodically
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Unit=market-collector.service
+
+[Install]
+WantedBy=timers.target
