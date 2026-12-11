@@ -28,7 +28,7 @@ class IngestResult:
 
 
 class IngestClient:
-    """HTTP client for POST /api/v1/internal/prices with Bearer auth and bounded retries."""
+    """HTTP client for POST /api/v1/internal/prices with X-API-Key auth and bounded retries."""
 
     def __init__(
         self,
@@ -57,13 +57,15 @@ class IngestClient:
         if not batch.items:
             raise ValueError("Cannot send an empty IngestBatch")
         if not self.internal_api_token:
-            raise IngestError("INTERNAL_API_TOKEN is missing; refusing unauthenticated ingest")
+            raise IngestError(
+                "INTERNAL_API_KEY / INTERNAL_API_TOKEN is missing; refusing unauthenticated ingest"
+            )
 
         # Serialize once so retries transmit the exact same batch_id and body.
         payload_bytes = json.dumps(batch.to_dict(), ensure_ascii=False).encode("utf-8")
         headers = {
-            "Authorization": f"Bearer {self.internal_api_token}",
-            "Content-Type": "application/json",
+            "X-API-Key": self.internal_api_token,
+            "Content-Type": "application/json; charset=utf-8",
             "Accept": "application/json",
             "User-Agent": "GoldMonitorCollector/1.0",
         }
@@ -98,13 +100,34 @@ class IngestClient:
                 client.close()
 
         duration_ms = round((time.monotonic() - started) * 1000.0, 2)
-        self.logger.info(
-            "Ingested batch_id=%s sent=%d status=%d duration_ms=%.2f",
-            batch.batch_id,
-            len(batch.items),
-            response.status_code,
-            duration_ms,
-        )
+        if isinstance(response_body, dict):
+            accepted = response_body.get("accepted")
+            duplicate = response_body.get("duplicate")
+            rejected = response_body.get("rejected")
+            self.logger.info(
+                "Ingested batch_id=%s sent=%d accepted=%s duplicate=%s backend_rejected=%s status=%d duration_ms=%.2f",
+                batch.batch_id,
+                len(batch.items),
+                accepted,
+                duplicate,
+                rejected,
+                response.status_code,
+                duration_ms,
+            )
+            if isinstance(rejected, int) and rejected > 0:
+                self.logger.warning(
+                    "Backend rejected %d item(s) in batch_id=%s",
+                    rejected,
+                    batch.batch_id,
+                )
+        else:
+            self.logger.info(
+                "Ingested batch_id=%s sent=%d status=%d duration_ms=%.2f",
+                batch.batch_id,
+                len(batch.items),
+                response.status_code,
+                duration_ms,
+            )
         return IngestResult(
             batch_id=batch.batch_id,
             sent_count=len(batch.items),

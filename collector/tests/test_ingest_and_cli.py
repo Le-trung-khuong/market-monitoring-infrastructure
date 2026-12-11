@@ -40,8 +40,8 @@ def test_c6_backend_unavailable_retries_bounded(caplog: pytest.LogCaptureFixture
     def handler(request: httpx.Request) -> httpx.Response:
         nonlocal calls
         calls += 1
-        assert request.headers["Authorization"] == f"Bearer {secret_token}"
-        assert request.headers["Content-Type"] == "application/json"
+        assert request.headers["X-API-Key"] == secret_token
+        assert request.headers["Content-Type"].startswith("application/json")
         if calls == 1:
             raise httpx.ConnectError("connection refused", request=request)
         return httpx.Response(503, text="Service Unavailable")
@@ -97,8 +97,79 @@ def test_c6_backend_401_does_not_retry() -> None:
 def test_c6_missing_token_refuses_send() -> None:
     batch = IngestBatch(batch_id="batch_20261210_123500", items=[_sample_record()])
     ingest = IngestClient("http://127.0.0.1:8000/api/v1/internal/prices", "")
-    with pytest.raises(IngestError, match="INTERNAL_API_TOKEN is missing"):
+    with pytest.raises(IngestError, match="INTERNAL_API_KEY / INTERNAL_API_TOKEN is missing"):
         ingest.send_batch(batch)
+
+
+def test_c6_backend_422_validation_error_does_not_retry() -> None:
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(
+            422,
+            json={
+                "batch_id": "batch_20261210_123500",
+                "total_received": 1,
+                "accepted": 0,
+                "duplicate": 0,
+                "rejected": 1,
+                "rejected_details": [],
+            },
+        )
+
+    batch = IngestBatch(batch_id="batch_20261210_123500", items=[_sample_record()])
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        ingest = IngestClient(
+            "http://192.168.133.11:8000/api/v1/internal/prices",
+            "valid-key",
+            max_attempts=3,
+            client=client,
+            sleep_fn=lambda _: None,
+        )
+        with pytest.raises(IngestError, match="non-retryable HTTP 422"):
+            ingest.send_batch(batch)
+
+    assert calls == 1
+
+
+def test_c8_config_supports_backend_and_systemd_env_aliases(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    for var in (
+        "BACKEND_BASE_URL",
+        "API_BASE_URL",
+        "INGEST_URL",
+        "INTERNAL_API_KEY",
+        "INTERNAL_API_TOKEN",
+        "API_TOKEN",
+    ):
+        monkeypatch.delenv(var, raising=False)
+
+    env_backend = tmp_path / "backend.env"
+    env_backend.write_text(
+        "BACKEND_BASE_URL=http://192.168.133.11:8000\n"
+        "INGEST_URL=/api/v1/internal/prices\n"
+        "INTERNAL_API_KEY=key-from-backend\n",
+        encoding="utf-8",
+    )
+    cfg1 = CollectorConfig.from_env(env_file=env_backend)
+    assert cfg1.resolved_ingest_url == "http://192.168.133.11:8000/api/v1/internal/prices"
+    assert cfg1.internal_api_key == "key-from-backend"
+
+    for var in ("BACKEND_BASE_URL", "INGEST_URL", "INTERNAL_API_KEY"):
+        monkeypatch.delenv(var, raising=False)
+
+    env_systemd = tmp_path / "systemd.env"
+    env_systemd.write_text(
+        "API_BASE_URL=http://192.168.133.11:8000\n"
+        "API_TOKEN=key-from-systemd-template\n",
+        encoding="utf-8",
+    )
+    cfg2 = CollectorConfig.from_env(env_file=env_systemd)
+    assert cfg2.resolved_ingest_url == "http://192.168.133.11:8000/api/v1/internal/prices"
+    assert cfg2.internal_api_key == "key-from-systemd-template"
 
 
 def test_c7_idempotent_retry_and_duplicate_run_dedupe_key(
