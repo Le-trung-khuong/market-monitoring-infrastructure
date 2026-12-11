@@ -93,6 +93,14 @@ def _parse_positive_int(name: str, default: int) -> int:
     return value
 
 
+def _first_non_empty_env(*names: str, default: str = "") -> str:
+    for name in names:
+        raw = os.getenv(name)
+        if raw is not None and raw.strip():
+            return raw.strip()
+    return default
+
+
 def load_env_file(env_file: Path | None = None) -> Path | None:
     """Load .env from explicit path, CWD, or collector directory if present."""
     candidates: list[Path] = []
@@ -128,6 +136,10 @@ class CollectorConfig:
     log_level: str = "INFO"
 
     @property
+    def internal_api_key(self) -> str:
+        return self.internal_api_token
+
+    @property
     def resolved_ingest_url(self) -> str:
         target = self.ingest_url.strip() or DEFAULT_INGEST_URL
         if target.startswith(("http://", "https://")):
@@ -157,16 +169,20 @@ class CollectorConfig:
             max_attempts = _parse_positive_int("MAX_ATTEMPTS", 3)
 
         return cls(
-            backend_base_url=os.getenv("BACKEND_BASE_URL", DEFAULT_BACKEND_BASE_URL).strip()
-            or DEFAULT_BACKEND_BASE_URL,
-            ingest_url=os.getenv("INGEST_URL", DEFAULT_INGEST_URL).strip()
-            or DEFAULT_INGEST_URL,
-            internal_api_token=os.getenv("INTERNAL_API_TOKEN", "").strip(),
+            backend_base_url=_first_non_empty_env(
+                "BACKEND_BASE_URL", "API_BASE_URL", default=DEFAULT_BACKEND_BASE_URL
+            ),
+            ingest_url=_first_non_empty_env("INGEST_URL", default=DEFAULT_INGEST_URL),
+            internal_api_token=_first_non_empty_env(
+                "INTERNAL_API_KEY", "INTERNAL_API_TOKEN", "API_TOKEN", default=""
+            ),
             enabled_sources=enabled_sources,
-            vang_today_url=os.getenv("VANG_TODAY_URL", DEFAULT_VANG_TODAY_URL).strip()
-            or DEFAULT_VANG_TODAY_URL,
-            gold_api_url=os.getenv("GOLD_API_URL", DEFAULT_GOLD_API_URL).strip()
-            or DEFAULT_GOLD_API_URL,
+            vang_today_url=_first_non_empty_env(
+                "VANG_TODAY_URL", default=DEFAULT_VANG_TODAY_URL
+            ),
+            gold_api_url=_first_non_empty_env(
+                "GOLD_API_URL", default=DEFAULT_GOLD_API_URL
+            ),
             request_timeout_seconds=_parse_positive_float("REQUEST_TIMEOUT_SECONDS", 10.0),
             ingest_timeout_seconds=_parse_positive_float("INGEST_TIMEOUT_SECONDS", 10.0),
             max_attempts=max_attempts,

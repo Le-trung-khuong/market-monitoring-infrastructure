@@ -186,14 +186,15 @@ def test_secret_redaction_filter_masks_tokens_and_exceptions() -> None:
         level=logging.ERROR,
         pathname=__file__,
         lineno=1,
-        msg="Failed Authorization: Bearer %s with api_key=%s",
-        args=("abc.def.ghi", "mykey999"),
+        msg="Failed Authorization: Bearer %s with api_key=%s and X-API-Key: %s",
+        args=("abc.def.ghi", "mykey999", "xapikey777"),
         exc_info=None,
     )
     flt.filter(record_str)
     rendered_str = record_str.getMessage()
     assert "abc.def.ghi" not in rendered_str
     assert "mykey999" not in rendered_str
+    assert "xapikey777" not in rendered_str
     assert "***REDACTED***" in rendered_str
 
     record_exc = logging.LogRecord(
