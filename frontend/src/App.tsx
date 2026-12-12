@@ -1,3 +1,7 @@
+import { api } from './services/api'
+import { useApiData } from './hooks/useApiData'
+import { useBackendStatus } from './hooks/useBackendStatus'
+import { usePriceSocket } from './hooks/usePriceSocket'
 import PriceHistoryPage from './pages/PriceHistoryPage'
 import AlertsPage from './pages/AlertsPage'
 import AlertRulesPage from './pages/AlertRulesPage'
@@ -21,13 +25,19 @@ const menus = [
   { name: 'Quy tắc cảnh báo', icon: Settings },
 ]
 
-const prices = [
-  { name: 'Vàng miếng SJC', code: 'SJC_1L', market: 'VN-HCM', buy: 84500000, sell: 87000000, change: 0.92, unit: 'VND/lượng' },
-  { name: 'Vàng miếng DOJI', code: 'DOJI_1L', market: 'VN-HN', buy: 84300000, sell: 86800000, change: 0.75, unit: 'VND/lượng' },
-  { name: 'Vàng miếng PNJ', code: 'PNJ_1L', market: 'VN-HCM', buy: 84000000, sell: 86500000, change: -0.21, unit: 'VND/lượng' },
-  { name: 'Vàng nhẫn BTMC', code: 'BTMC_NHAN_1C', market: 'VN-HN', buy: 8350000, sell: 8550000, change: 0.42, unit: 'VND/chỉ' },
-  { name: 'Vàng thế giới', code: 'XAU_USD_SPOT', market: 'GLOBAL', buy: null, sell: 2650.50, change: 0.45, unit: 'USD/oz' },
-]
+type BackendPrice = {
+  item_code: string
+  item_name: string
+  market: string
+  buy_price: string | null
+  sell_price: string
+  change_percent: number | null
+  currency: string
+  unit: string
+  source: string
+  timestamp: string
+}
+
 
 const history = [
   { time: '05/12', price: 84.5 },
@@ -43,6 +53,24 @@ const format = (value: number | null) =>
   value === null ? '—' : value.toLocaleString('vi-VN')
 
 function App() {
+  const priceData = useApiData(api.prices)
+  const { online, checking } = useBackendStatus()
+  const socketConnected = usePriceSocket(() => {
+    void priceData.refresh()
+  })
+
+  const prices = ((priceData.data ?? []) as BackendPrice[]).map(p => ({
+    name: p.item_name,
+    code: p.item_code,
+    market: p.market,
+    buy: p.buy_price === null ? null : Number(p.buy_price),
+    sell: Number(p.sell_price),
+    change: p.change_percent ?? NaN,
+    unit: `${p.currency}/${p.unit}`,
+    source: p.source,
+    timestamp: p.timestamp,
+  }))
+
   const [page, setPage] = useState('Tổng quan')
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState('default')
@@ -114,7 +142,7 @@ function App() {
   const table = (
     <section className="panel">
       <div className="panel-heading">
-        <div><h2>Bảng giá thị trường</h2><p>Giá mua vào và bán ra · DEMO</p></div>
+        <div><h2>Bảng giá thị trường</h2><p>Giá mua vào và bán ra từ Backend</p></div>
         <span className="demo">REPLAY</span>
       </div>
       <div className="filters">
@@ -139,7 +167,7 @@ function App() {
         <table>
           <thead><tr><th>Mặt hàng</th><th>Thị trường</th><th>Giá mua</th><th>Giá bán</th><th>Biến động</th><th>Nguồn</th></tr></thead>
           <tbody>
-            {visiblePrices.map(p => <tr key={p.code}>
+            {visiblePrices.map(p => <tr key={`${p.code}-${p.market}`}>
               <td><strong>{p.name}</strong><small>{p.code}</small></td>
               <td>{p.market}</td>
               <td>{format(p.buy)}<small>{p.unit}</small></td>
@@ -185,7 +213,7 @@ function App() {
           </button>
         )}</nav>
         <div className="sidebar-bottom">
-          <div className="server-status"><span className="dot"/><div>Chế độ trình diễn<small>Chưa kết nối Backend</small></div></div>
+          <div className="server-status"><span className="dot"/><div>{checking ? 'Đang kiểm tra' : online ? 'Backend Online' : 'Backend Offline'}<small>{socketConnected ? 'WebSocket đã kết nối' : 'WebSocket chưa kết nối'}</small></div></div>
           <p>GoldTrack © 2026<br/>Market Monitoring System</p>
         </div>
       </aside>
@@ -193,7 +221,7 @@ function App() {
         <header>
           <div className="breadcrumb"><Globe size={17}/> Thị trường vàng / {page}</div>
           <div className="header-actions">
-            <span className="demo">DEMO MODE</span>
+            <span className="demo">{online ? "API ONLINE" : "API OFFLINE"}</span>
             <button className="icon-button" title="Cập nhật thời gian giao diện" onClick={() => setUpdated(new Date())}><RefreshCw size={18}/></button>
             <div className="avatar">K</div>
           </div>
@@ -203,7 +231,7 @@ function App() {
             <div><div className="eyebrow">GOLD MARKET MONITORING</div><h1>{page}</h1><p>Giám sát và phân tích biến động giá vàng.</p></div>
             <div className="updated">Thời gian giao diện<br/><strong>{updated.toLocaleString('vi-VN')}</strong></div>
           </div>
-          <div className="notice">DEMO — Toàn bộ giá bên dưới là dữ liệu minh họa, không phải báo giá trực tiếp.</div>
+          <div className="notice">{priceData.error || (priceData.loading ? "Đang tải dữ liệu..." : "Bảng giá từ Backend. Biểu đồ và thống kê mẫu chưa được tích hợp.")}</div>
           {page === 'Tổng quan' && <>
             <div className="stats">{stats.map(s =>
               <div className="stat" key={s.label}>
